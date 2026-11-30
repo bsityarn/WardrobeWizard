@@ -68,6 +68,11 @@ public class LoginActivity extends AppCompatActivity {
                         intent.putExtra("userId", user.getId());
                         intent.putExtra("userName", user.getFirstname());
                     }
+
+                    // Save userId to SharedPreferences so Profile, AddItem, etc. can access it
+                    if (user != null && user.getId() != null) {
+                        new SessionManager(LoginActivity.this).saveSession(user.getId(), name);
+                    }
                     startActivity(intent);
                     finish();
                 } else {

@@ -11,9 +11,10 @@
         android:padding="24dp">
 
         <ImageView
+            android:id="@+id/ivDialogItem"
+            android:background="#FFFFFF"
             android:layout_width="match_parent"
             android:layout_height="180dp"
-            android:background="@drawable/studio_canvas_border"
             android:padding="32dp"
             android:scaleType="centerInside"
             android:src="@android:drawable/ic_menu_gallery"

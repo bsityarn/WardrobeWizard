@@ -11,6 +11,7 @@
     app:strokeColor="#C2DAF8">
 
     <ImageView
+        android:id="@+id/ivStudioThumb"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="16dp"

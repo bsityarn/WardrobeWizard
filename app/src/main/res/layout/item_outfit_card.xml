@@ -18,19 +18,18 @@
         android:orientation="vertical"
         android:padding="7dp">
 
-        <ImageView
-            android:id="@+id/ivOutfitPreview"
+        <!-- Dynamic collage container for Option 1 outfit items -->
+        <FrameLayout
+            android:id="@+id/outfitPreviewContainer"
             android:layout_width="match_parent"
-            android:layout_height="105dp"
-            android:background="#FFFFFF"
-            android:scaleType="centerCrop"
-            android:contentDescription="Saved outfit preview" />
+            android:layout_height="140dp"
+            android:background="#F9FBFD" />
 
         <TextView
             android:id="@+id/tvOutfitFolder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#111111"

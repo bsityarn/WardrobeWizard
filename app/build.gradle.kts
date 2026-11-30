@@ -44,4 +44,5 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-analytics")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
 }

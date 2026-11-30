@@ -17,6 +17,7 @@ public class AddItemActivity extends AppCompatActivity {
     private RecyclerView rvSpecificItems;
     private ItemAdapter itemAdapter;
     private List<Category> categoriesList;
+    private String selectedCategoryName = "Men's Tops";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,19 +27,17 @@ public class AddItemActivity extends AppCompatActivity {
         chipGroupCategories = findViewById(R.id.chipGroupCategories);
         rvSpecificItems = findViewById(R.id.rvSpecificItems);
 
-        // Populate category & item data
         initData();
 
-        // Configure 2-column Grid Layout Manager
         rvSpecificItems.setLayoutManager(new GridLayoutManager(this, 2));
-        itemAdapter = new ItemAdapter(new ArrayList<>(), item -> {
+        itemAdapter = new ItemAdapter(new ArrayList<>(), subCategory -> {
             Intent intent = new Intent(AddItemActivity.this, CameraActivity.class);
-            intent.putExtra("selectedItem", item);
+            intent.putExtra("selectedCategory", selectedCategoryName);
+            intent.putExtra("selectedItem", subCategory);
             startActivity(intent);
         });
         rvSpecificItems.setAdapter(itemAdapter);
 
-        // Populate Chips & render initial items
         setupCategoryChips();
     }
 
@@ -48,31 +47,24 @@ public class AddItemActivity extends AppCompatActivity {
         categoriesList.add(new Category("Men's Tops", Arrays.asList(
                 "T-Shirts", "Polo Shirts", "Button-Down Shirts", "Henleys", "Sleeveless"
         )));
-
         categoriesList.add(new Category("Men's Bottoms", Arrays.asList(
                 "Denim Jeans", "Chinos & Trousers", "Dress Pants", "Casual Shorts", "Athletic Shorts", "Sweatpants"
         )));
-
         categoriesList.add(new Category("Outerwear & Suits", Arrays.asList(
                 "Suit Blazer", "Vests", "Jackets", "Overcoats & Trench Coats", "Puffer Jackets", "Sweaters & Knitwear", "Cardigans", "Hoodies"
         )));
-
         categoriesList.add(new Category("Footwear", Arrays.asList(
                 "Sneakers", "Loafers & Slip-ons", "Dress Shoes", "Boots", "Sandals & Slides", "Athletic Shoes", "Heels"
         )));
-
         categoriesList.add(new Category("Accessories", Arrays.asList(
                 "Bags", "Headwear", "Eyewear", "Belts", "Scarves & Gloves", "Ties", "Bowties", "Necklaces", "Bracelets", "Rings", "Earings", "Watches"
         )));
-
         categoriesList.add(new Category("Women's Tops", Arrays.asList(
                 "Blouses", "T-Shirts", "Crop Tops", "Camisoles & Tank Tops", "Bodysuits"
         )));
-
         categoriesList.add(new Category("Women's Bottoms", Arrays.asList(
                 "Jeans", "Trousers & Slacks", "Skirts", "Shorts", "Leggings & Tights"
         )));
-
         categoriesList.add(new Category("Dresses & One-Pieces", Arrays.asList(
                 "Casual & Sundresses", "Cocktail & Party Dresses", "Formal Gowns & Evening Dresses", "Maxis & Midis", "Jumpsuits", "Rompers", "Overalls"
         )));
@@ -88,13 +80,13 @@ public class AddItemActivity extends AppCompatActivity {
 
             chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (isChecked) {
+                    selectedCategoryName = category.getName();
                     updateItems(category.getItems());
                 }
             });
 
             chipGroupCategories.addView(chip);
 
-            // Select first category by default
             if (i == 0) {
                 chip.setChecked(true);
             }
