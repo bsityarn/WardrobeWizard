@@ -25,14 +25,11 @@ public class RegisterActivity extends AppCompatActivity {
     Spinner spinnerGender;
     Button buttonRegister;
     TextView textViewLogIn;
-    FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
-
-        db = FirebaseFirestore.getInstance();
 
         // Connect XML elements
         editTextFirstName = findViewById(R.id.editTextFirstName);
@@ -118,33 +115,28 @@ public class RegisterActivity extends AppCompatActivity {
             buttonRegister.setEnabled(false);
 
             // Read check: Verify if email is already registered
-            db.collection(FirestoreReferences.USERS_COLLECTION)
-                    .whereEqualTo(FirestoreReferences.EMAIL_FIELD, email)
-                    .get()
-                    .addOnCompleteListener(task -> {
-                        if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
-                            buttonRegister.setEnabled(true);
-                            Toast.makeText(RegisterActivity.this, "An account with this email already exists.", Toast.LENGTH_SHORT).show();
-                        } else if (task.isSuccessful()) {
-                            // Create: Save new user object in Firestore
-                            User newUser = new User(firstName, lastName, birthday, gender, email, password);
-                            db.collection(FirestoreReferences.USERS_COLLECTION)
-                                    .add(newUser)
-                                    .addOnSuccessListener(documentReference -> {
-                                        // Store generated Document ID into the user object
-                                        documentReference.update("id", documentReference.getId());
-                                        Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_SHORT).show();
-                                        finish();
-                                    })
-                                    .addOnFailureListener(e -> {
-                                        buttonRegister.setEnabled(true);
-                                        Toast.makeText(RegisterActivity.this, "Failed to register: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                                    });
-                        } else {
-                            buttonRegister.setEnabled(true);
-                            Toast.makeText(RegisterActivity.this, "Error: " + (task.getException() != null ? task.getException().getMessage() : "Unknown error"), Toast.LENGTH_SHORT).show();
-                        }
-                    });
+            FirestoreRepository.getInstance().getUserByEmail(email, task -> {
+                if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
+                    buttonRegister.setEnabled(true);
+                    Toast.makeText(RegisterActivity.this, "An account with this email already exists.", Toast.LENGTH_SHORT).show();
+                } else if (task.isSuccessful()) {
+                    // Create: Save new user object in Firestore
+                    User newUser = new User(firstName, lastName, birthday, gender, email, password);
+                    FirestoreRepository.getInstance().createUser(newUser,
+                            documentReference -> {
+                                documentReference.update("id", documentReference.getId());
+                                Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_SHORT).show();
+                                finish();
+                            },
+                            e -> {
+                                buttonRegister.setEnabled(true);
+                                Toast.makeText(RegisterActivity.this, "Failed to register: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                } else {
+                    buttonRegister.setEnabled(true);
+                    Toast.makeText(RegisterActivity.this, "Error: " + (task.getException() != null ? task.getException().getMessage() : "Unknown error"), Toast.LENGTH_SHORT).show();
+                }
+            });
         });
 
         // Return to Login screen

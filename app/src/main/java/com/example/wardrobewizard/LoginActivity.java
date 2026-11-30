@@ -19,14 +19,11 @@ public class LoginActivity extends AppCompatActivity {
     private EditText editTextPassword;
     private Button buttonLogin;
     private TextView textViewSignUp;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
-
-        db = FirebaseFirestore.getInstance();
 
         editTextEmail = findViewById(R.id.editTextEmail);
         editTextPassword = findViewById(R.id.editTextPassword);
@@ -54,33 +51,29 @@ public class LoginActivity extends AppCompatActivity {
 
             buttonLogin.setEnabled(false);
 
-            db.collection(FirestoreReferences.USERS_COLLECTION)
-                    .whereEqualTo(FirestoreReferences.EMAIL_FIELD, email)
-                    .whereEqualTo(FirestoreReferences.PASSWORD_FIELD, password)
-                    .get()
-                    .addOnCompleteListener(task -> {
-                        buttonLogin.setEnabled(true);
-                        if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
-                            DocumentSnapshot userDoc = task.getResult().getDocuments().get(0);
-                            User user = userDoc.toObject(User.class);
-                            
-                            String name = user != null && user.getFirstname() != null ? user.getFirstname() : "User";
-                            Toast.makeText(LoginActivity.this, "Welcome back, " + name + "!", Toast.LENGTH_SHORT).show();
+            FirestoreRepository.getInstance().getUserByEmailAndPassword(email, password, task -> {
+                buttonLogin.setEnabled(true);
+                if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
+                    DocumentSnapshot userDoc = task.getResult().getDocuments().get(0);
+                    User user = userDoc.toObject(User.class);
+                    if (user != null) {
+                        user.setId(userDoc.getId());
+                    }
+                    
+                    String name = user != null && user.getFirstname() != null ? user.getFirstname() : "User";
+                    Toast.makeText(LoginActivity.this, "Welcome back, " + name + "!", Toast.LENGTH_SHORT).show();
 
-                            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                            if (user != null) {
-                                intent.putExtra("userName", user.getFirstname());
-                            }
-                            startActivity(intent);
-                            finish();
-                        } else {
-                            Toast.makeText(LoginActivity.this, "Invalid email or password.", Toast.LENGTH_SHORT).show();
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        buttonLogin.setEnabled(true);
-                        Toast.makeText(LoginActivity.this, "Error logging in: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    });
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    if (user != null) {
+                        intent.putExtra("userId", user.getId());
+                        intent.putExtra("userName", user.getFirstname());
+                    }
+                    startActivity(intent);
+                    finish();
+                } else {
+                    Toast.makeText(LoginActivity.this, "Invalid email or password.", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 }
